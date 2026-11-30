@@ -1053,9 +1053,9 @@ a.col-c:hover{transform:translateY(-2px)}
 .td-tx{display:grid;gap:.1rem;min-width:0}
 .td-tx b{overflow-wrap:anywhere;line-height:1.25}
 .td-c{font-size:.84rem;color:var(--muted);line-height:1.3}
-.td-gt{color:var(--muted);font-weight:700}
+.td-gt{color:var(--muted);font-weight:700;font-size:1.2rem;line-height:1}
 .td-mas{width:100%;justify-content:center}
-@media (min-width:761px){.td-im{width:48px;height:48px}}
+@media (min-width:761px){.td-im{width:48px;height:48px}.td-l[style*="--td-c:4"] .td-r{gap:.55rem}.td-l[style*="--td-c:4"] .td-y{font-size:1.3rem}}
 @media (max-width:760px){.td-l{--td-c:1!important}}
 .hijos{display:grid;gap:.5rem;margin-top:.4rem}
 .p-hist p{margin:0 0 .75rem;max-width:72ch;line-height:1.7}
@@ -4949,7 +4949,7 @@ function talDiaBox() {
   const der = min === 0 ? `${esc(tdDM(hoy))} · ${nTx}` : nTx;
   const filas = cands.map(({ p, c }, i) => {
     const img = imgUrl(p), car = esc(enW(carreraTx(c.carrera))) + (min === 0 ? '' : ` · ${esc(tdDM(c.fecha))}`);
-    return `<a class="td-r" href="#p-${esc(p.id)}"${corto && i >= 3 ? ' hidden' : ''}>${img ? `<img class="td-im" src="${esc(img)}" alt="" loading="lazy">` : '<span class="td-im" aria-hidden="true"></span>'}<span class="td-y">${esc(c.fecha.slice(0, 4))}</span><span class="td-tx"><b>${esc(p.personaje)}</b><span class="td-c">${car}</span></span><span class="td-gt" aria-hidden="true">&gt;</span></a>`;
+    return `<a class="td-r" href="#p-${esc(p.id)}"${corto && i >= 3 ? ' hidden' : ''}>${img ? `<img class="td-im" src="${esc(img)}" alt="" loading="lazy">` : '<span class="td-im" aria-hidden="true"></span>'}<span class="td-y">${esc(c.fecha.slice(0, 4))}</span><span class="td-tx"><b>${esc(p.personaje)}</b><span class="td-c">${car}</span></span><span class="td-gt" aria-hidden="true">&rsaquo;</span></a>`;
   }).join('');
   const mas = corto ? `<button type="button" class="btn td-mas" aria-expanded="false" aria-controls="td-l" data-td-mas>${T(`Ver las ${n} ↓`, `Show all ${n} ↓`)}</button>` : '';
   return `<section class="panel taldia" aria-label="${esc(tit)}"><div class="td-h"><span class="label">${tit}</span><span class="td-n">${der}</span></div><div class="td-l" id="td-l" style="--td-c:${cols}">${filas}</div>${mas}</section>`;
