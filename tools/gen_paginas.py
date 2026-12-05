@@ -78,6 +78,7 @@ footer{max-width:60rem;margin:0 auto;padding:1rem 16px 2rem;border-top:1px solid
 """
 
 def pagina(titulo, desc, ruta, cuerpo, imagen=None, migas=()):
+    if len(titulo) > 62 and titulo.endswith(' | Umadex'): titulo = titulo[:-9]  # Google corta hacia los 60 caracteres: mejor perder la marca que el contenido
     url = SITIO + ruta
     img = SITIO + '/' + imagen if imagen else SITIO + '/og.png'
     mig = ' › '.join([f'<a href="/">Umadex</a>'] + [f'<a href="{e(h)}">{e(t)}</a>' if h else e(t) for t, h in migas])
@@ -143,7 +144,8 @@ def gen_uma(d, p, slugs_uma, carreras_por_nombre):
     img = imagen_de(d, pid)
     anio = p.get('anio_nacimiento')
     pais = PAIS.get(p.get('pais_nacimiento'), p.get('pais_nacimiento') or '')
-    titulo = f'{nombre}' + (f' ({jp})' if jp else '') + ': historial, pedigrí y G1 | Umadex'
+    animal = 'la yegua' if p.get('sexo') == 'hembra' else 'el caballo'
+    titulo = f'{nombre} (Umamusume): ' + (f'{real}, {animal} real' if nombre != real else ('historia de la yegua real' if animal == 'la yegua' else 'historia del caballo real')) + ' | Umadex'
     desc = (f'{nombre} es {"la yegua" if p.get("sexo") == "hembra" else "el caballo"} real {real}' if nombre != real else f'{nombre}') + \
         (f', {"nacida" if p.get("sexo") == "hembra" else "nacido"} en {anio}' if anio else '') + (f' en {pais}' if pais else '') + '. ' + \
         (f'Récord: {r.get("carreras")} carreras, {r.get("victorias")} victorias' if r.get('carreras') else '') + \
@@ -151,8 +153,14 @@ def gen_uma(d, p, slugs_uma, carreras_por_nombre):
         (f'. {"Hija" if p.get("sexo") == "hembra" else "Hijo"} de {ped.get("padre")} y {ped.get("madre")}' if ped.get('padre') and ped.get('madre') else '') + \
         '. Historial completo, pedigrí y carreras en Umadex.'
     if p.get('historia'):
-        desc = (p['historia'][0] if len(p['historia'][0]) <= 200 else p['historia'][0][:197].rsplit(' ', 1)[0] + '…') + \
-            (f' Récord: {r.get("carreras")} carreras, {r.get("victorias")} victorias.' if r.get('carreras') else '')
+        pre = f'La historia real de {nombre}, de Umamusume. '
+        cola = ' Carreras, pedigrí y G1 en Umadex.'
+        cupo = 158 - len(pre) - len(cola)
+        h = p['historia'][0]
+        h = h if len(h) <= cupo else h[:cupo - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+        desc = pre + h + cola
+    else:
+        desc = f'{nombre}, de Umamusume. ' + desc
     hechos = []
     if nombre != real: hechos.append(('Caballo real', real))
     if anio: hechos.append(('Nacimiento', f'{anio}' + (f' · {pais}' if pais else '')))
@@ -217,7 +225,7 @@ def gen_carrera(d, c, slugs_uma, nombres_pj):
         if x.get('anio') not in a: a.append(x.get('anio'))
     pjs = [(n, ', '.join(str(y) for y in a)) for n, a in pjs_d.items()]
     desc = f'{nombre}' + (f' ({jp})' if jp else '') + f': carrera {c.get("grado","G1")}' + (f' en {c["hipodromo"]}' if c.get('hipodromo') else '') + \
-        (f', {c["distancia_m"]} m' if c.get('distancia_m') else '') + '. Ganadores desde 1980, récord y umas que la ganaron.'
+        (f', {c["distancia_m"]} m' if c.get('distancia_m') else '') + '. Ganadores desde 1980, récord y las Umamusume que la ganaron.'
     cuerpo = f"""
 <section><h1>{e(nombre)}</h1><p class="sub">{e(jp)}</p><p style="margin:.9rem 0 0"><a class="cta" href="/#g1-{e(cid)}">Abrir la carrera en Umadex →</a></p></section>
 <section class="panel"><dl>{''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in hechos)}</dl>{f'<p class="sub">{e(c["historia"])}</p>' if c.get('historia') else ''}</section>
@@ -225,7 +233,7 @@ def gen_carrera(d, c, slugs_uma, nombres_pj):
 {''.join(bloques)}
 <a class="cta" href="/#g1-{e(cid)}">Ver la carrera en Umadex →</a>
 """
-    return pagina(f'{nombre}' + (f' ({jp})' if jp else '') + ': ganadores y récord | Umadex', desc, f'/carrera/{cid}/', cuerpo, migas=[('Carreras G1', '/carrera/'), (nombre, None)])
+    return pagina(f'{nombre}: ganadores y Umamusume que la ganaron | Umadex' if pjs else f'{nombre}: ganadores y récord | Umadex', desc, f'/carrera/{cid}/', cuerpo, migas=[('Carreras G1', '/carrera/'), (nombre, None)])
 
 def main():
     d = cargar()
@@ -257,7 +265,7 @@ def main():
     for c in carreras:
         escribir(f'/carrera/{c["id"]}/', gen_carrera(d, c, slugs_uma, nombres_pj))
     lista = ''.join(f'<a href="/carrera/{e(c["id"])}/"><span>{e(c["nombre"])}<br><small class="sub">{e(c.get("hipodromo",""))}</small></span></a>' for c in carreras)
-    escribir('/carrera/', pagina('Carreras G1: ganadores desde 1980 | Umadex', 'Las carreras G1 que sigue Umadex, con sus ganadores desde 1980, récords y las umas que las ganaron.',
+    escribir('/carrera/', pagina('Carreras G1 de Umamusume: ganadores desde 1980 | Umadex', 'Las carreras G1 que sigue Umadex, con sus ganadores desde 1980, récords y las umas que las ganaron.',
                                  '/carrera/', f'<h1>Carreras G1</h1><div class="grid">{lista}</div>', migas=[('Carreras G1', None)]))
     open(os.path.join(RAIZ, 'sitemap.xml'), 'w', encoding='utf8').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
