@@ -1059,6 +1059,16 @@ a.col-c:hover{transform:translateY(-2px)}
 .td-mas{width:100%;justify-content:center}
 @media (min-width:761px){.td-im{width:48px;height:48px}.td-l[style*="--td-c:4"] .td-r{gap:.55rem}.td-l[style*="--td-c:4"] .td-y{font-size:1.3rem}}
 @media (max-width:760px){.td-l{--td-c:1!important}}
+.mem{display:flex;align-items:center;gap:16px;margin:0 0 1rem;padding:16px;background:#0a0a0a;border:1px solid #262626;border-radius:12px;color:#e5e5e5}
+.mem-im{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;display:block;background:#262626}
+.mem-tx{display:grid;gap:4px;min-width:0}
+.mem-l{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#a3a3a3;font-weight:700}
+.mem-t{margin:0;font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.1;color:#fff}
+.mem-y{display:block;font-family:var(--font-body);font-size:14px;font-weight:400;color:#a3a3a3;margin-top:2px}
+.mem-p{margin:0;font-size:14px;line-height:1.5;color:#e5e5e5}
+.mem-a{color:#fff;font-weight:700;text-decoration:underline;justify-self:start}
+.mem-a:hover{color:#fff}
+@media (min-width:761px){.mem{padding:18px 22px}.mem-im{width:84px;height:84px}.mem-t{font-size:28px}.mem-y{display:inline;font-family:inherit;font-size:.75em;margin:0 0 0 .4em}.mem-p{font-size:15px}}
 .hijos{display:grid;gap:.5rem;margin-top:.4rem}
 .p-hist p{margin:0 0 .75rem;max-width:72ch;line-height:1.7}
 .p-hist .vid-h{font-size:1rem;margin:1.1rem 0 .55rem}
@@ -1882,7 +1892,7 @@ function rsGroups() {
     ...(extras.length ? [['agregado', T('Agregados por ti', 'Added by you'), extras.length]] : [])].filter(([v, , c]) => c !== 0 || v === 'todos');
 }
 function viewList() {
-  app.innerHTML = `${nextBanner()}${talDiaBox()}
+  app.innerHTML = `${nextBanner()}${memBox()}${talDiaBox()}
   <section class="intro rs-intro">
     <h1>${T('Los caballos reales detrás de cada Umamusume', 'The real horses behind every Umamusume')}</h1>
     <p>${T(`${all().length} umas con su historia, sus carreras, su pedigrí y las G1 que ganaron. Busca a tu favorita o explora.`, `${all().length} umas with their story, their races, their pedigree and the G1 races they won. Find your favorite or explore.`)}</p>
@@ -4931,6 +4941,15 @@ async function compartirEnlace(btn) {
 }
 const shareBtn = () => `<span class="sh-w"><button type="button" class="sh-b" data-share><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>${T('Compartir', 'Share')}</button><span class="sh-st" role="status" aria-live="polite"></span></span>`;
 function shareBind() { app.querySelectorAll('[data-share]').forEach(b => b.onclick = () => compartirEnlace(b)); }
+
+// Homenaje temporal a Win Variation (murió el 5 de diciembre de 2026): solo se muestra del 5 al 12 de diciembre de 2026, hora de México
+function memBox() {
+  const hoy = hoyMX();
+  if (hoy < '2026-12-05' || hoy > '2026-12-12') return '';
+  const p = all().find(x => String(x.id) === '139'); if (!p) return '';
+  const img = imgUrl(p);
+  return `<section class="mem" aria-label="${T('En memoria de Win Variation', 'In memory of Win Variation')}">${img ? `<img class="mem-im" src="${esc(img)}" alt="">` : ''}<div class="mem-tx"><span class="mem-l">${T('En memoria', 'In memory')}</span><h2 class="mem-t">Win Variation<span class="mem-y">2008 – 2026</span></h2><p class="mem-p">${T('El eterno rival de Orfevre, segundo tras él en el Derby, el Kikuka Sho y el Arima Kinen, murió el 5 de diciembre de 2026, a los 18 años. Descansa en paz.', 'Orfevre’s eternal rival, runner-up to him in the Derby, the Kikuka Sho and the Arima Kinen, died on 5 December 2026, aged 18. Rest in peace.')}</p><a class="mem-a" href="#p-139">${T('Ver su ficha →', 'See profile →')}</a></div></section>`;
+}
 
 // Tal día como hoy: las G1 que ganaron umas en este día y mes de otros años (o en la fecha más cercana), de la más antigua a la más reciente
 const tdDM = f => new Date(f + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : LOC(), { day: 'numeric', month: 'long' });
