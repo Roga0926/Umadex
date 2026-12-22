@@ -81,6 +81,7 @@ def pagina(titulo, desc, ruta, cuerpo, imagen=None, migas=()):
     if len(titulo) > 62 and titulo.endswith(' | Umadex'): titulo = titulo[:-9]  # Google corta hacia los 60 caracteres: mejor perder la marca que el contenido
     url = SITIO + ruta
     img = SITIO + '/' + imagen if imagen else SITIO + '/og.png'
+    dims = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' if (not imagen or imagen.startswith('og/')) else ''
     mig = ' › '.join([f'<a href="/">Umadex</a>'] + [f'<a href="{e(h)}">{e(t)}</a>' if h else e(t) for t, h in migas])
     return f"""<!doctype html>
 <html lang="es">
@@ -95,7 +96,7 @@ def pagina(titulo, desc, ruta, cuerpo, imagen=None, migas=()):
 <meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{e(img)}">
+<meta property="og:image" content="{e(img)}">{dims}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f9a5a">
 <link rel="icon" href="/icons/icon-192.png">
@@ -195,7 +196,8 @@ def gen_uma(d, p, slugs_uma, carreras_por_nombre):
 <a class="cta" href="/#p-{e(pid)}">Ver la ficha completa en Umadex →</a>
 <p class="sub">En la ficha completa: historial carrera por carrera, pedigrí de tres generaciones, comparador, juegos y versión en inglés.</p>
 """
-    return pagina(titulo, desc, f'/uma/{slugs_uma[nombre.lower()]}/', cuerpo, img, migas=[('Personajes', '/uma/'), (nombre, None)])
+    og = f'og/{slugs_uma[nombre.lower()]}.jpg'  # tarjeta para compartir (tools/gen_og.py); si no existe, la imagen del personaje
+    return pagina(titulo, desc, f'/uma/{slugs_uma[nombre.lower()]}/', cuerpo, og if os.path.exists(os.path.join(RAIZ, og)) else img, migas=[('Personajes', '/uma/'), (nombre, None)])
 
 def gen_carrera(d, c, slugs_uma, nombres_pj):
     cid, nombre = c['id'], c['nombre']
