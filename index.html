@@ -4604,7 +4604,7 @@ const GAME_HOW = {
   silueta: () => `<p>${T(`Mira la silueta y elige el nombre correcto entre las 4 opciones. Son ${SIL_N} rondas.`, `Look at the silhouette and pick the right name out of 4 options. There are ${SIL_N} rounds.`)}</p>`,
   masomenos: () => `<p>${T('Compara a las dos umas: ¿la de la derecha tiene más o menos que la de la izquierda? El dato cambia en cada ronda. Si empatan, cuenta como acierto. Un error y se acaba la partida.', 'Compare the two umas: does the one on the right have more or less than the one on the left? The stat changes every round. A tie counts as correct. One mistake and the game is over.')}</p>`,
   carrera: () => `<p>${T(`Dieciséis umas al azar salen a la pista. Mira sus momios, elige a tu uma y dale a "¡Arrancan!". Si gana te llevas 10 × (momio + 1) monedas; si llega 2.ª, un tercio de eso; si llega 3.ª, un sexto, y si llega del 4.º al 8.º, ${MON_CONSUELO} de consuelo. Hay ${MON_CR_DIA} carreras con premio al día; después puedes seguir jugando por diversión. Nunca pierdes monedas por jugar.`, `Sixteen random umas take the track. Check their odds, pick your uma and hit “They’re off!”. If she wins you get 10 × (odds + 1) coins; 2nd pays a third of that, 3rd a sixth, and 4th to 8th get ${MON_CONSUELO} as a consolation prize. There are ${MON_CR_DIA} prize races a day; after that you can keep playing for fun. You never lose coins by playing.`)}</p><p>${T('Las que ganaron más G1 y más carreras de las que corrieron tienen más probabilidades de ganar, pero cualquiera puede dar la sorpresa.', 'Umas that won more G1s and a bigger share of their races are more likely to win, but anyone can pull off an upset.')}</p><p>${T('Los momios salen del peso de cada uma, que junta dos cosas: sus G1 ganadas (1 + 0.15 por cada una, contando hasta 8) y qué parte de sus carreras ganó (0.5 + 1.5 × su porcentaje de victorias). Ese porcentaje se ajusta como si hubiera corrido 6 carreras más y ganado 2, para que una carrera corta no cuente de más: 8 de 8 queda en 71 % y 22 de 32 en 63 %. Un momio de 2 a 1 quiere decir que, de cada 3 carreras, ganaría más o menos 1.', 'Odds come from each uma’s weight, which combines two things: her G1 wins (1 + 0.15 for each, counting up to 8) and how many of her races she won (0.5 + 1.5 × her win rate). That win rate is adjusted as if she had run 6 more races and won 2, so a short career doesn’t count for too much: 8 of 8 becomes 71% and 22 of 32 becomes 63%. Odds of 2 to 1 mean she would win about 1 race out of 3.')}</p>`,
-  coleccion: () => `<p>${T(`Tienes ${COL_DIA} tiradas gratis al día (se renuevan a medianoche de la Ciudad de México); cada tirada extra cuesta ${MON_TIRADA} monedas, que ganas en los juegos. Cada tirada te da una carta al azar: todas las umas salen con la misma probabilidad.`, `You get ${COL_DIA} free pulls a day (they reset at midnight Mexico City time); each extra pull costs ${MON_TIRADA} coins, which you earn in the games. Each pull gives you a random card: every uma is equally likely.`)}</p><p>${T('Cada carta sale normal (85 % de las veces), ✦ brillante (12 %) o ◈ holográfica (3 %). En el álbum se ve la mejor que tienes de cada uma.', 'Each card comes out normal (85 % of pulls), ✦ shiny (12 %) or ◈ holo (3 %). The album shows the best one you have of each uma.')}</p>`,
+  coleccion: () => `<p>${T(`Tienes ${COL_DIA} tiradas gratis al día (se renuevan a medianoche de la Ciudad de México); cada tirada extra cuesta ${MON_TIRADA} monedas, o ${MON_TIRADA10} cada una en la tirada ×10, que primero usa las gratis que te queden. Las monedas las ganas en los juegos. Cada tirada te da una carta al azar: todas las umas salen con la misma probabilidad.`, `You get ${COL_DIA} free pulls a day (they reset at midnight Mexico City time); each extra pull costs ${MON_TIRADA} coins, or ${MON_TIRADA10} each in the ×10 pull, which uses up any free pulls you have left first. You earn coins in the games. Each pull gives you a random card: every uma is equally likely.`)}</p><p>${T('Cada carta sale normal (85 % de las veces), ✦ brillante (12 %) o ◈ holográfica (3 %). En el álbum se ve la mejor que tienes de cada uma.', 'Each card comes out normal (85 % of pulls), ✦ shiny (12 %) or ◈ holo (3 %). The album shows the best one you have of each uma.')}</p>`,
   wordle: () => `<p>${T(`Adivina el nombre de una uma oficial en ${WD_MAX} intentos. Llena todas las casillas con las letras que quieras y presiona Enviar. Gris: la letra no está. Amarillo: está, pero en otro lugar. Verde: está en su lugar.`, `Guess the name of an official uma in ${WD_MAX} tries. Fill every box with any letters you like and press Enter. Grey: the letter isn’t there. Yellow: it’s there, but somewhere else. Green: it’s in the right spot.`)}</p>`,
   impostor: ['<p>Lee la regla y toca solo las umas que la cumplen. Cada acierto se voltea en verde y te dice por qué. Si tocas a todas las que la cumplen, ganas; si tocas a un impostor, pierdes.</p><p>En Fácil hay 6 umas y 1 impostor; en Difícil, 8 umas y 2 impostores. Las reglas salen de los datos de cada caballo real y se comprueban antes de cada partida.</p><p>El Reto del día es el mismo para todos y cambia a medianoche (hora de la Ciudad de México); ganarlo suma a tu racha. En Partida libre, la regla y las umas salen al azar.</p>',
     '<p>Read the rule and tap only the umas that fit it. Each right pick turns green and tells you why. Tap every uma that fits and you win; tap an impostor and you lose.</p><p>Easy has 6 umas and 1 impostor; Hard has 8 umas and 2 impostors. The rules come from each real horse’s data and are checked before every game.</p><p>The Daily challenge is the same for everyone and changes at midnight (Mexico City time); winning it adds to your streak. In Free play, the rule and the umas are random.</p>'],
@@ -5557,7 +5557,7 @@ function viewCarrera() {
   if (recien && lugar === 1) { confeti(24); if (s.prev) rodar(document.getElementById('cr-ac'), String(s.prev.aciertos), 250); }
 }
 
-// Colección de umas: 3 tiradas gratis al día y las demás cuestan 50 monedas. Todas las umas salen con la misma probabilidad;
+// Colección de umas: 3 tiradas gratis al día; las demás cuestan 40 monedas, o 30 cada una en la tirada ×10 (que usa primero las gratis). Todas las umas salen con la misma probabilidad;
 // cada carta sale normal (85 %), brillante (12 %) u holográfica (3 %). Se guarda por uma cuántas tiene de cada variante.
 const COL_KEY = 'umadex-coleccion', COL_DIA = 3, COL_VAR = [['n', .85], ['b', .12], ['h', .03]];
 var colUlt = [], colConfirmar = false, colAnim = false, colFiltro = 'todas';
@@ -5577,7 +5577,7 @@ function colEstado() {
 }
 const colTotal = c => c ? c.n + c.b + c.h : 0;
 const colMejor = c => !c ? '' : c.h ? 'h' : c.b ? 'b' : 'n';
-const colCosto = (n, s) => Math.max(0, n - (COL_DIA - s.usadas)) * MON_TIRADA;
+const colCosto = (n, s) => Math.max(0, n - (COL_DIA - s.usadas)) * (n >= 10 ? MON_TIRADA10 : MON_TIRADA);
 function colTirar(n) {
   const s = colEstado(), pool = gamePool(), costo = colCosto(n, s), m = monEstado(), out = [];
   if (costo > m.saldo) return null;
@@ -5610,11 +5610,11 @@ function viewColeccion() {
   const nCartas = Object.values(s.cartas).reduce((a, c) => a + colTotal(c), 0);
   if (colAvisoCod === null && nCartas >= 10 && !lsGet(COL_AVISO_KEY)) { colAvisoCod = true; lsSet(COL_AVISO_KEY, true); }
   app.innerHTML = `${back}${colAvisoCod ? `<div class="col-aviso" role="status"><span>💾 ${T('Guarda tu código para no perder tu colección.', 'Save your code so you don’t lose your collection.')}</span><a href="#juegos" id="col-cod">${T('Guardar mi código', 'Save my code')}</a><button type="button" class="col-aviso-x" id="col-aviso-x" aria-label="${T('Cerrar aviso', 'Close notice')}">×</button></div>` : ''}<section class="intro"><h1 class="gm-h1">${gameIcon('coleccion')}${T('Colección de umas', 'Uma collection')}</h1>
-    <p>${T(`${COL_DIA} tiradas gratis al día; las demás cuestan ${MON_TIRADA} 🪙. Gana monedas en los juegos.`, `${COL_DIA} free pulls a day; extra pulls cost ${MON_TIRADA} 🪙. Earn coins in the games.`)}</p></section>
+    <p>${T(`${COL_DIA} tiradas gratis al día; las demás cuestan ${MON_TIRADA} 🪙, o ${MON_TIRADA10} cada una en la tirada ×10. Gana monedas en los juegos.`, `${COL_DIA} free pulls a day; extra pulls cost ${MON_TIRADA} 🪙, or ${MON_TIRADA10} each in the ×10 pull. Earn coins in the games.`)}</p></section>
   <div class="panel col-tir">
     <div class="col-btns">
       <button type="button" class="primary col-b" id="col-1" ${falta1 > 0 ? 'disabled' : ''}>${falta1 > 0 ? T(`Te faltan ${monFmt(falta1)} 🪙 · gana monedas en los juegos`, `You need ${monFmt(falta1)} more 🪙 · earn coins in the games`) : c1 ? T(`Tirar · ${c1} 🪙`, `Pull · ${c1} 🪙`) : T('Tirar · gratis', 'Pull · free')}</button>
-      ${falta1 > 0 ? '' : `<button type="button" class="primary col-b" id="col-10" ${c10 > m.saldo ? 'disabled' : ''}>${T(`Tirar ×10 · ${monFmt(c10)} 🪙`, `Pull ×10 · ${monFmt(c10)} 🪙`)}</button>`}
+      ${falta1 > 0 ? '' : `<button type="button" class="primary col-b" id="col-10" ${c10 > m.saldo ? 'disabled' : ''}>${gratis ? T(`Tirar ×10 · ${monFmt(c10)} 🪙`, `Pull ×10 · ${monFmt(c10)} 🪙`) : T(`Tirar ×10 · ${monFmt(c10)} 🪙 (ahorras ${monFmt(10 * MON_TIRADA - c10)})`, `Pull ×10 · ${monFmt(c10)} 🪙 (save ${monFmt(10 * MON_TIRADA - c10)})`)}</button>`}
     </div>
     ${falta1 > 0 ? `<a class="col-ir" href="#juegos">${T('Ir a los juegos para ganar monedas →', 'Go to the games to earn coins →')}</a>` : ''}
     <span class="label" role="status">${gratis ? T(`Te ${gratis === 1 ? 'queda 1 tirada gratis' : `quedan ${gratis} tiradas gratis`} hoy`, `${gratis} free ${gratis === 1 ? 'pull' : 'pulls'} left today`) : `${T('Ya usaste tus tiradas gratis de hoy. Las siguientes en', 'You’ve used today’s free pulls. More in')} <b class="num" id="gm-cuenta">${hms(msMedianoche())}</b>`}</span>
@@ -5647,7 +5647,7 @@ function viewColeccion() {
 }
 
 /* ---------- monedas: se ganan en los juegos y se gastan en la Colección (nunca se pierden por jugar) ---------- */
-const MON_CONSUELO = 5, MON_KEY = 'umadex-monedas', MON_INI = 200, MON_CR_DIA = 10, MON_LIBRE = 5, MON_LIBRE_TOPE = 50, MON_RETO = 30, MON_RETOS4 = 50, MON_TIRADA = 50;
+const MON_CONSUELO = 5, MON_KEY = 'umadex-monedas', MON_INI = 200, MON_CR_DIA = 10, MON_LIBRE = 5, MON_LIBRE_TOPE = 50, MON_RETO = 50, MON_RETOS4 = 100, MON_TIRADA = 40, MON_TIRADA10 = 30;
 const MON_MOT = { bienvenida: ['el regalo de bienvenida', 'the welcome gift'], reto: ['el reto del día', 'the daily challenge'], retos4: ['completar los 4 retos', 'finishing all 4 challenges'],
   carrera: ['la carrera', 'the race'], libre: ['una buena partida', 'a good game'], tirada: ['tiradas en la Colección', 'collection pulls'] };
 const monFmt = n => (+n || 0).toLocaleString(LOC());
@@ -5682,7 +5682,7 @@ function monLibre(j) {
   if (m.libres + MON_LIBRE > MON_LIBRE_TOPE) return;
   m.libres += MON_LIBRE; lsSet(MON_KEY, m); monGanar([[MON_LIBRE, 'libre', j]]);
 }
-// Retos del día: +30 por reto ganado y +50 al completar los 4 (un reto perdido también cuenta como hecho, igual que la barra); una vez al día
+// Retos del día: +50 por reto ganado y +100 al completar los 4 (un reto perdido también cuenta como hecho, igual que la barra); una vez al día
 function monRetos(j, gano, fecha) {
   if (fecha !== hoyMX()) return;
   const m = monEstado(), items = [];
@@ -5768,7 +5768,7 @@ function monBox() {
       <li>${T(`<b>¡Apuesta a tu uma!:</b> un premio según el momio si tu uma llega 1.ª, 2.ª o 3.ª, y ${MON_CONSUELO} de consuelo si llega del 4.º al 8.º (${MON_CR_DIA} carreras con premio al día).`, `<b>Bet on your uma!:</b> a prize based on the odds if your uma finishes 1st, 2nd or 3rd, and ${MON_CONSUELO} as a consolation prize for 4th to 8th (${MON_CR_DIA} prize races a day).`)}</li>
       <li>${T(`<b>Otros juegos:</b> +${MON_LIBRE} por partida ganada o con buen resultado (hasta ${MON_LIBRE_TOPE} al día).`, `<b>Other games:</b> +${MON_LIBRE} for each game you win or do well in (up to ${MON_LIBRE_TOPE} a day).`)}</li>
     </ul>
-    <p class="mon-gasta">${T(`Gástalas en la <a href="#coleccion">Colección</a>: cada tirada cuesta ${MON_TIRADA} 🪙. Nunca pierdes monedas por jugar.`, `Spend them in the <a href="#coleccion">Collection</a>: each pull costs ${MON_TIRADA} 🪙. You never lose coins by playing.`)}</p>
+    <p class="mon-gasta">${T(`Gástalas en la <a href="#coleccion">Colección</a>: cada tirada cuesta ${MON_TIRADA} 🪙, o ${MON_TIRADA10} cada una en la tirada ×10. Nunca pierdes monedas por jugar.`, `Spend them in the <a href="#coleccion">Collection</a>: each pull costs ${MON_TIRADA} 🪙, or ${MON_TIRADA10} each in the ×10 pull. You never lose coins by playing.`)}</p>
     ${log.length ? `<div class="mon-log"><span class="label">${T('Últimos movimientos', 'Recent activity')}</span><ol>${log.map(e => `<li><span>${fechaCorta(e.f)}</span><span>${esc(monMotTx(e.m, e.j).replace(/^./, c => c.toUpperCase()))}</span><b class="${e.n < 0 ? 'menos' : ''}">${e.n > 0 ? '+' : '−'}${monFmt(Math.abs(e.n))}</b></li>`).join('')}</ol></div>` : ''}
     <div class="mon-bk">
       <span class="label">${T('Pasar mi partida a otro dispositivo', 'Move my game to another device')}</span>
