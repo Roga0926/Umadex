@@ -1781,10 +1781,17 @@ html.cu-open{overflow:hidden}
 .mon-top:not(:has(.back)){justify-content:flex-end}
 .mon-pill{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .75rem;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));color:var(--ink);font-weight:700;font-size:.92rem;text-decoration:none;white-space:nowrap}
 .mon-pill b{font-family:var(--font-display);font-variant-numeric:tabular-nums}
-.mon-box{display:grid;gap:.7rem}
-.mon-h{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
-.mon-h h2{margin:0}
-.mon-big{font-weight:700;font-size:1.1rem}.mon-big b{font-family:var(--font-display);font-size:1.8rem;font-variant-numeric:tabular-nums}
+.mon-box{display:grid;gap:.7rem;padding-block:.7rem;scroll-margin-top:calc(var(--toph) + env(safe-area-inset-top,0px) + 12px)}
+.mon-h{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap}
+.mon-big{font-weight:700;font-size:1rem;margin-right:auto}.mon-big b{font-family:var(--font-display);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.mon-col{font-weight:700;font-size:.9rem;color:var(--turf-tx);white-space:nowrap}
+.mon-tg{font-size:.88rem;padding:.35rem .8rem;white-space:nowrap}
+@media (max-width:480px){.mon-box{padding-inline:.8rem}.mon-h{flex-wrap:nowrap;gap:.5rem}.mon-big{font-size:.9rem;white-space:nowrap}.mon-big b{font-size:1.15rem}.mon-col{font-size:.8rem}.mon-tg{padding:.3rem .55rem}
+  .mon-tgt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (max-width:379px){.mon-h{flex-wrap:wrap}}
+.mon-det{display:grid;gap:.7rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.mon-det[hidden]{display:none}
+.mon-bk-tx{margin:0;font-size:.88rem;color:var(--muted)}
 .mon-como{margin:0;padding-left:1.1rem;display:grid;gap:.25rem;font-size:.9rem}
 .mon-gasta{margin:0;font-size:.88rem;color:var(--muted)}
 .mon-log ol{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.15rem;font-size:.84rem}
@@ -1792,6 +1799,7 @@ html.cu-open{overflow:hidden}
 .mon-log li span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
 .mon-log li b{font-variant-numeric:tabular-nums;color:var(--turf-tx)}.mon-log li b.menos{color:var(--muted)}
 .mon-bk{display:grid;gap:.45rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.jg-sec+.mon-box{margin-top:.2rem}
 .mon-bk-b{display:flex;flex-wrap:wrap;gap:.5rem}
 .mon-st{margin:0;font-size:.86rem;font-weight:600}.mon-st:empty{display:none}
 .mon-ta{width:100%;box-sizing:border-box;font:inherit;font-size:.8rem;padding:.5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
@@ -1813,6 +1821,10 @@ html.cu-open{overflow:hidden}
 .col-cnt{font-weight:700;font-size:.88rem}
 .col-fil{flex-wrap:wrap}
 .col-ir{font-weight:700;color:var(--turf-tx)}
+.col-aviso{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;padding:.6rem .8rem;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));font-weight:600;font-size:.92rem}
+.col-aviso span{flex:1 1 14rem}
+.col-aviso a{font-weight:700;color:var(--turf-tx);white-space:nowrap}
+.col-aviso-x{border:0;background:none;padding:.1rem .4rem;font-size:1.2rem;line-height:1;color:var(--muted)}
 .col-b:disabled{white-space:normal;max-width:22rem}
 @media (prefers-reduced-motion:reduce){.col-c.v-h::before,.col-sh::before{animation:none!important}}
 </style>
@@ -2130,6 +2142,7 @@ function route() {
   if (h !== vistaAnt) { vistaAnt = h; vistaT = performance.now(); vistaSinCas = sinCasSig; }
   sinCasSig = false;
   if (h !== 'memorama') memoPause();
+  if (h !== 'coleccion' && colAvisoCod) colAvisoCod = false;
   let sec = 'personajes';
   if (h.startsWith('g1') || h.startsWith('anio') || h.startsWith('carrera-')) sec = 'g1';
   if (h === 'agregar' || h.startsWith('editar-')) sec = 'agregar';
@@ -4130,11 +4143,11 @@ function viewGames() {
     ${x === 4 ? `<div class="jg-done"><span class="jg-sello" aria-hidden="true"><span><b>4/4</b>${T('HOY', 'TODAY')}</span></span><div class="jg-done-t"><b>${T('¡Día completo!', 'Day complete!')}</b><span>${T('Terminaste los 4 retos de hoy.', 'You finished all 4 of today’s challenges.')}</span></div></div>` : ''}
     <div class="jg-grid">${RETOS.map(reto).join('')}</div>
   </section>
-  ${monBox()}
   <section class="jg-sec" aria-labelledby="jg-h2">
     <div class="jg-h"><h2 id="jg-h2">${T('Para jugar cuando quieras', 'Play anytime')}</h2></div>
     <div class="jg-grid">${libres.map(g => `<a class="jg-card lib" href="#${g.id}"><b class="jg-n">${gameIcon(g.id)}<span>${T(...g.t)}</span></b><span class="jg-d">${T(...g.c)}</span></a>`).join('')}</div>
-  </section>`;
+  </section>
+  ${monBox()}`;
   monBoxBind();
   // los 4 retos hechos: la última parte de la barra se llena, cae el sello y la racha cambia (una vez al día)
   if (x === 4 && festejoNuevo('retos4', f) && !sinMov()) {
@@ -4491,7 +4504,7 @@ const GAME_HOW = {
   silueta: () => `<p>${T(`Mira la silueta y elige el nombre correcto entre las 4 opciones. Son ${SIL_N} rondas.`, `Look at the silhouette and pick the right name out of 4 options. There are ${SIL_N} rounds.`)}</p>`,
   masomenos: () => `<p>${T('Compara a las dos umas: ¿la de la derecha tiene más o menos que la de la izquierda? El dato cambia en cada ronda. Si empatan, cuenta como acierto. Un error y se acaba la partida.', 'Compare the two umas: does the one on the right have more or less than the one on the left? The stat changes every round. A tie counts as correct. One mistake and the game is over.')}</p>`,
   carrera: () => `<p>${T(`Dieciséis umas al azar salen a la pista. Mira sus momios, elige a tu uma y dale a "¡Arrancan!". Si gana te llevas 10 × (momio + 1) monedas; si llega 2.ª, un tercio de eso; si llega 3.ª, un sexto, y si llega del 4.º al 8.º, ${MON_CONSUELO} de consuelo. Hay ${MON_CR_DIA} carreras con premio al día; después puedes seguir jugando por diversión. Nunca pierdes monedas por jugar.`, `Sixteen random umas take the track. Check their odds, pick your uma and hit “They’re off!”. If she wins you get 10 × (odds + 1) coins; 2nd pays a third of that, 3rd a sixth, and 4th to 8th get ${MON_CONSUELO} as a consolation prize. There are ${MON_CR_DIA} prize races a day; after that you can keep playing for fun. You never lose coins by playing.`)}</p><p>${T('Las que ganaron más G1 y más carreras de las que corrieron tienen más probabilidades de ganar, pero cualquiera puede dar la sorpresa.', 'Umas that won more G1s and a bigger share of their races are more likely to win, but anyone can pull off an upset.')}</p><p>${T('Los momios salen del peso de cada uma, que junta dos cosas: sus G1 ganadas (1 + 0.15 por cada una, contando hasta 8) y qué parte de sus carreras ganó (0.5 + 1.5 × su porcentaje de victorias). Ese porcentaje se ajusta como si hubiera corrido 6 carreras más y ganado 2, para que una carrera corta no cuente de más: 8 de 8 queda en 71 % y 22 de 32 en 63 %. Un momio de 2 a 1 quiere decir que, de cada 3 carreras, ganaría más o menos 1.', 'Odds come from each uma’s weight, which combines two things: her G1 wins (1 + 0.15 for each, counting up to 8) and how many of her races she won (0.5 + 1.5 × her win rate). That win rate is adjusted as if she had run 6 more races and won 2, so a short career doesn’t count for too much: 8 of 8 becomes 71% and 22 of 32 becomes 63%. Odds of 2 to 1 mean she would win about 1 race out of 3.')}</p>`,
-  coleccion: () => `<p>${T(`Tienes una tirada gratis al día (se renueva a medianoche de la Ciudad de México); cada tirada extra cuesta ${MON_TIRADA} monedas, que ganas en los juegos. Cada tirada te da una carta al azar: todas las umas salen con la misma probabilidad.`, `You get one free pull a day (it resets at midnight Mexico City time); each extra pull costs ${MON_TIRADA} coins, which you earn in the games. Each pull gives you a random card: every uma is equally likely.`)}</p><p>${T('Cada carta sale normal (85 % de las veces), ✦ brillante (12 %) o ◈ holográfica (3 %). En el álbum se ve la mejor que tienes de cada uma.', 'Each card comes out normal (85 % of pulls), ✦ shiny (12 %) or ◈ holo (3 %). The album shows the best one you have of each uma.')}</p>`,
+  coleccion: () => `<p>${T(`Tienes ${COL_DIA} tiradas gratis al día (se renuevan a medianoche de la Ciudad de México); cada tirada extra cuesta ${MON_TIRADA} monedas, que ganas en los juegos. Cada tirada te da una carta al azar: todas las umas salen con la misma probabilidad.`, `You get ${COL_DIA} free pulls a day (they reset at midnight Mexico City time); each extra pull costs ${MON_TIRADA} coins, which you earn in the games. Each pull gives you a random card: every uma is equally likely.`)}</p><p>${T('Cada carta sale normal (85 % de las veces), ✦ brillante (12 %) o ◈ holográfica (3 %). En el álbum se ve la mejor que tienes de cada uma.', 'Each card comes out normal (85 % of pulls), ✦ shiny (12 %) or ◈ holo (3 %). The album shows the best one you have of each uma.')}</p>`,
   wordle: () => `<p>${T(`Adivina el nombre de una uma oficial en ${WD_MAX} intentos. Llena todas las casillas con las letras que quieras y presiona Enviar. Gris: la letra no está. Amarillo: está, pero en otro lugar. Verde: está en su lugar.`, `Guess the name of an official uma in ${WD_MAX} tries. Fill every box with any letters you like and press Enter. Grey: the letter isn’t there. Yellow: it’s there, but somewhere else. Green: it’s in the right spot.`)}</p>`,
   impostor: ['<p>Lee la regla y toca solo las umas que la cumplen. Cada acierto se voltea en verde y te dice por qué. Si tocas a todas las que la cumplen, ganas; si tocas a un impostor, pierdes.</p><p>En Fácil hay 6 umas y 1 impostor; en Difícil, 8 umas y 2 impostores. Las reglas salen de los datos de cada caballo real y se comprueban antes de cada partida.</p><p>El Reto del día es el mismo para todos y cambia a medianoche (hora de la Ciudad de México); ganarlo suma a tu racha. En Partida libre, la regla y las umas salen al azar.</p>',
     '<p>Read the rule and tap only the umas that fit it. Each right pick turns green and tells you why. Tap every uma that fits and you win; tap an impostor and you lose.</p><p>Easy has 6 umas and 1 impostor; Hard has 8 umas and 2 impostors. The rules come from each real horse’s data and are checked before every game.</p><p>The Daily challenge is the same for everyone and changes at midnight (Mexico City time); winning it adds to your streak. In Free play, the rule and the umas are random.</p>'],
@@ -5444,10 +5457,13 @@ function viewCarrera() {
   if (recien && lugar === 1) { confeti(24); if (s.prev) rodar(document.getElementById('cr-ac'), String(s.prev.aciertos), 250); }
 }
 
-// Colección de umas: 1 tirada gratis al día y las demás cuestan 50 monedas. Todas las umas salen con la misma probabilidad;
+// Colección de umas: 3 tiradas gratis al día y las demás cuestan 50 monedas. Todas las umas salen con la misma probabilidad;
 // cada carta sale normal (85 %), brillante (12 %) u holográfica (3 %). Se guarda por uma cuántas tiene de cada variante.
-const COL_KEY = 'umadex-coleccion', COL_DIA = 1, COL_VAR = [['n', .85], ['b', .12], ['h', .03]];
+const COL_KEY = 'umadex-coleccion', COL_DIA = 3, COL_VAR = [['n', .85], ['b', .12], ['h', .03]];
 var colUlt = [], colConfirmar = false, colAnim = false, colFiltro = 'todas';
+// Aviso que sale una sola vez (al juntar 10 cartas) para recordar guardar el código; se queda a la vista hasta cerrarlo o salir
+const COL_AVISO_KEY = 'umadex-aviso-codigo';
+var colAvisoCod = null;
 const colEnt = v => Number.isInteger(+v) && +v > 0 ? +v : 0;
 function colEstado() {
   const s = lsGet(COL_KEY) || {}, hoy = hoyMX(), cartas = {}, src = s.cartas && typeof s.cartas === 'object' ? s.cartas : {};
@@ -5491,15 +5507,17 @@ function viewColeccion() {
   const FIL = [['todas', T('Todas', 'All')], ['n', T('Normales', 'Normal')], ['b', T('Brillantes', 'Shiny')], ['h', T('Holográficas', 'Holo')], ['faltan', T('Me faltan', 'Missing')]];
   const pasa = p => { const c = s.cartas[String(p.id)]; return colFiltro === 'todas' || (colFiltro === 'faltan' ? !c : c && c[colFiltro] > 0); };
   const album = pool.slice().sort((a, b) => a.personaje.localeCompare(b.personaje)).filter(pasa);
-  app.innerHTML = `${back}<section class="intro"><h1 class="gm-h1">${gameIcon('coleccion')}${T('Colección de umas', 'Uma collection')}</h1>
-    <p>${T(`Una tirada gratis al día; las demás cuestan ${MON_TIRADA} 🪙. Gana monedas en los juegos.`, `One free pull a day; extra pulls cost ${MON_TIRADA} 🪙. Earn coins in the games.`)}</p></section>
+  const nCartas = Object.values(s.cartas).reduce((a, c) => a + colTotal(c), 0);
+  if (colAvisoCod === null && nCartas >= 10 && !lsGet(COL_AVISO_KEY)) { colAvisoCod = true; lsSet(COL_AVISO_KEY, true); }
+  app.innerHTML = `${back}${colAvisoCod ? `<div class="col-aviso" role="status"><span>💾 ${T('Guarda tu código para no perder tu colección.', 'Save your code so you don’t lose your collection.')}</span><a href="#juegos" id="col-cod">${T('Guardar mi código', 'Save my code')}</a><button type="button" class="col-aviso-x" id="col-aviso-x" aria-label="${T('Cerrar aviso', 'Close notice')}">×</button></div>` : ''}<section class="intro"><h1 class="gm-h1">${gameIcon('coleccion')}${T('Colección de umas', 'Uma collection')}</h1>
+    <p>${T(`${COL_DIA} tiradas gratis al día; las demás cuestan ${MON_TIRADA} 🪙. Gana monedas en los juegos.`, `${COL_DIA} free pulls a day; extra pulls cost ${MON_TIRADA} 🪙. Earn coins in the games.`)}</p></section>
   <div class="panel col-tir">
     <div class="col-btns">
       <button type="button" class="primary col-b" id="col-1" ${falta1 > 0 ? 'disabled' : ''}>${falta1 > 0 ? T(`Te faltan ${monFmt(falta1)} 🪙 · gana monedas en los juegos`, `You need ${monFmt(falta1)} more 🪙 · earn coins in the games`) : c1 ? T(`Tirar · ${c1} 🪙`, `Pull · ${c1} 🪙`) : T('Tirar · gratis', 'Pull · free')}</button>
       ${falta1 > 0 ? '' : `<button type="button" class="primary col-b" id="col-10" ${c10 > m.saldo ? 'disabled' : ''}>${T(`Tirar ×10 · ${monFmt(c10)} 🪙`, `Pull ×10 · ${monFmt(c10)} 🪙`)}</button>`}
     </div>
     ${falta1 > 0 ? `<a class="col-ir" href="#juegos">${T('Ir a los juegos para ganar monedas →', 'Go to the games to earn coins →')}</a>` : ''}
-    <span class="label" role="status">${gratis ? T('Tienes 1 tirada gratis hoy', 'You have 1 free pull today') : `${T('Ya usaste tu tirada gratis de hoy. La siguiente en', 'You’ve used today’s free pull. Next one in')} <b class="num" id="gm-cuenta">${hms(msMedianoche())}</b>`}</span>
+    <span class="label" role="status">${gratis ? T(`Te ${gratis === 1 ? 'queda 1 tirada gratis' : `quedan ${gratis} tiradas gratis`} hoy`, `${gratis} free ${gratis === 1 ? 'pull' : 'pulls'} left today`) : `${T('Ya usaste tus tiradas gratis de hoy. Las siguientes en', 'You’ve used today’s free pulls. More in')} <b class="num" id="gm-cuenta">${hms(msMedianoche())}</b>`}</span>
     ${colUlt.length ? `<div class="col-mano${anim ? ' anim' : ''}" aria-label="${T('Cartas que te salieron', 'Cards you got')}">${colUlt.map((c, i) => { const p = pjById(c.id); return p ? `<a href="#p-${esc(c.id)}" class="col-c v-${c.v}" style="--d:${i * 140}ms">${colCarta(p, c.v, c.nueva ? `<span class="col-new">${T('¡Nueva!', 'New!')}</span>` : '')}<span class="col-dorso" aria-hidden="true"><b>UMADEX</b></span></a>` : ''; }).join('')}</div>` : ''}
   </div>
   <section class="col-album">
@@ -5520,6 +5538,8 @@ function viewColeccion() {
   if (b10) b10.onclick = () => tirar(10);
   if (antes !== undefined) monPill(antes);
   if (!gratis) cuentaRegresiva();
+  document.getElementById('col-cod')?.addEventListener('click', e => { e.preventDefault(); colAvisoCod = false; monAbierta = true; monIr = true; location.hash = 'juegos'; });
+  document.getElementById('col-aviso-x')?.addEventListener('click', () => { colAvisoCod = false; document.querySelector('.col-aviso')?.remove(); });
   app.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { colFiltro = b.dataset.cf; viewColeccion(); });
   document.getElementById('col-reset')?.addEventListener('click', () => { colConfirmar = true; viewColeccion(); document.getElementById('col-no')?.focus(); });
   document.getElementById('col-no')?.addEventListener('click', () => { colConfirmar = false; viewColeccion(); });
@@ -5582,6 +5602,10 @@ function monTop() {
   const first = app.firstElementChild;
   if (first && first.matches('a.back')) row.append(first);
   row.insertAdjacentHTML('beforeend', `<a class="mon-pill" href="#juegos" aria-label="${T('Tus monedas', 'Your coins')}">🪙 <b>${monFmt(monEstado().saldo)}</b></a>`);
+  row.querySelector('.mon-pill').addEventListener('click', e => {
+    e.preventDefault(); monAbierta = true; monIr = true;
+    if (location.hash === '#juegos') viewGames(); else location.hash = 'juegos';
+  });
   app.prepend(row);
   return row.querySelector('.mon-pill b');
 }
@@ -5629,11 +5653,16 @@ function bkRestaurar(d) {
   try { for (const k of bkClaves()) localStorage.removeItem(k); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); return true; } catch { return false; }
 }
 var bkUI = { abierto: false, error: '', listo: null, msg: '', codigo: '' };
+// Caja "Tus monedas": cerrada es una sola línea; al abrirla, cómo se ganan, los últimos 5 movimientos y pasar la partida a otro dispositivo
+var monAbierta = false, monIr = false;
 function monBox() {
   const m = monEstado(), u = bkUI;
-  const log = m.log.slice().reverse().slice(0, 8);
-  return `<section class="panel mon-box" aria-labelledby="mon-h">
-    <div class="mon-h"><h2 id="mon-h">${T('Tus monedas', 'Your coins')}</h2><span class="mon-big">🪙 <b>${monFmt(m.saldo)}</b></span></div>
+  const log = m.log.slice().reverse().slice(0, 5);
+  return `<section class="panel mon-box${monAbierta ? ' open' : ''}" id="mon-box" aria-label="${T('Tus monedas', 'Your coins')}">
+    <div class="mon-h"><span class="mon-big">🪙 ${T('Tus monedas', 'Your coins')}: <b>${monFmt(m.saldo)}</b></span>
+      <a class="mon-col" href="#coleccion">${T('Ir a la Colección →', 'Go to the Collection →')}</a>
+      <button type="button" class="mon-tg" id="mon-tg" aria-expanded="${monAbierta}" aria-controls="mon-det"><span class="mon-tgt">${T('Ver detalles', 'See details')} </span><span aria-hidden="true">${monAbierta ? '▴' : '▾'}</span></button></div>
+    <div class="mon-det" id="mon-det"${monAbierta ? '' : ' hidden'}>
     <ul class="mon-como">
       <li>${T(`<b>Retos del día:</b> +${MON_RETO} por cada reto ganado y +${MON_RETOS4} al completar los 4.`, `<b>Daily challenges:</b> +${MON_RETO} for each challenge you win and +${MON_RETOS4} for finishing all 4.`)}</li>
       <li>${T(`<b>¡Apuesta a tu uma!:</b> un premio según el momio si tu uma llega 1.ª, 2.ª o 3.ª, y ${MON_CONSUELO} de consuelo si llega del 4.º al 8.º (${MON_CR_DIA} carreras con premio al día).`, `<b>Bet on your uma!:</b> a prize based on the odds if your uma finishes 1st, 2nd or 3rd, and ${MON_CONSUELO} as a consolation prize for 4th to 8th (${MON_CR_DIA} prize races a day).`)}</li>
@@ -5642,8 +5671,9 @@ function monBox() {
     <p class="mon-gasta">${T(`Gástalas en la <a href="#coleccion">Colección</a>: cada tirada cuesta ${MON_TIRADA} 🪙. Nunca pierdes monedas por jugar.`, `Spend them in the <a href="#coleccion">Collection</a>: each pull costs ${MON_TIRADA} 🪙. You never lose coins by playing.`)}</p>
     ${log.length ? `<div class="mon-log"><span class="label">${T('Últimos movimientos', 'Recent activity')}</span><ol>${log.map(e => `<li><span>${fechaCorta(e.f)}</span><span>${esc(monMotTx(e.m, e.j).replace(/^./, c => c.toUpperCase()))}</span><b class="${e.n < 0 ? 'menos' : ''}">${e.n > 0 ? '+' : '−'}${monFmt(Math.abs(e.n))}</b></li>`).join('')}</ol></div>` : ''}
     <div class="mon-bk">
-      <span class="label">${T('Copia de seguridad', 'Backup')}</span>
-      <div class="mon-bk-b"><button type="button" id="bk-copiar">${T('Copiar código', 'Copy code')}</button><button type="button" id="bk-pegar" aria-expanded="${u.abierto}">${T('Pegar código', 'Paste code')}</button></div>
+      <span class="label">${T('Pasar mi partida a otro dispositivo', 'Move my game to another device')}</span>
+      <p class="mon-bk-tx">${T('Tus monedas, cartas y rachas se guardan solo en este navegador. Para llevarlas a otro celular o PC: copia tu código aquí y pégalo allá. Guárdalo también por si borras los datos del navegador.', 'Your coins, cards and streaks are saved only in this browser. To take them to another phone or PC, copy your code here and paste it there. Keep it too in case you clear your browser data.')}</p>
+      <div class="mon-bk-b"><button type="button" id="bk-copiar">${T('Copiar mi código', 'Copy my code')}</button><button type="button" id="bk-pegar" aria-expanded="${u.abierto}">${T('Ya tengo un código', 'I have a code')}</button></div>
       <p class="mon-st" role="status">${esc(u.msg)}</p>
       ${u.codigo ? `<textarea class="mon-ta" id="bk-ver" readonly rows="3" aria-label="${T('Tu código', 'Your code')}">${esc(u.codigo)}</textarea>` : ''}
       ${u.abierto ? `<div class="mon-paste">
@@ -5653,11 +5683,13 @@ function monBox() {
           ${u.error ? `<p class="mon-err" role="alert">${esc(u.error)}</p>` : ''}
           <div class="mon-bk-b"><button type="button" class="primary" id="bk-ok">${T('Revisar código', 'Check code')}</button><button type="button" id="bk-no">${T('Cancelar', 'Cancel')}</button></div>`}
       </div>` : ''}
-      <p class="note">${T('Tus monedas se guardan en este navegador. Si borras sus datos o cambias de dispositivo, usa la copia de seguridad.', 'Your coins are saved in this browser. If you clear its data or switch devices, use the backup.')}</p>
-    </div></section>`;
+    </div></div></section>`;
 }
 function monBoxBind() {
   const re = () => { if (location.hash === '#juegos') { const y = scrollY; viewGames(); window.scrollTo(0, y); } };
+  document.getElementById('mon-tg')?.addEventListener('click', () => { monAbierta = !monAbierta; re(); document.getElementById('mon-tg')?.focus(); });
+  // llegar desde la pastilla: la caja se abre y queda a la vista
+  if (monIr) { monIr = false; requestAnimationFrame(() => document.getElementById('mon-box')?.scrollIntoView({ behavior: sinMov() ? 'auto' : 'smooth', block: 'start' })); }
   document.getElementById('bk-copiar')?.addEventListener('click', async () => {
     const c = bkCodigo();
     try { await navigator.clipboard.writeText(c); bkUI.msg = T('¡Código copiado! Guárdalo en un lugar seguro.', 'Code copied! Keep it somewhere safe.'); bkUI.codigo = ''; }
