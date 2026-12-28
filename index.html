@@ -5362,9 +5362,21 @@ function crAnimar() {
   frame();
 }
 const crOrd = n => T(`${n}.º`, n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
-function crFin(s) {
+// Al arrancar, la pista queda justo debajo del encabezado fijo; si no cabe completa, se baja solo lo necesario para ver el carril de tu apuesta
+function crVerPista() {
+  const pista = document.getElementById('cr-pista'); if (!pista) return;
+  const top = document.querySelector('.top'), h = top ? top.getBoundingClientRect().bottom : 0;
+  let y = scrollY + pista.getBoundingClientRect().top - h - 8;
+  const tuya = pista.querySelector('.cr-lane.tuya');
+  if (tuya) { const fondo = scrollY + tuya.getBoundingClientRect().bottom + 8; if (fondo > y + innerHeight) y = fondo - innerHeight; }
+  // si la página es muy corta para subir la pista hasta arriba, se agrega espacio al final mientras corre
+  const falta = Math.ceil(y + innerHeight - document.documentElement.scrollHeight);
+  if (falta > 0) { const e = document.createElement('div'); e.setAttribute('aria-hidden', 'true'); e.style.height = `${falta}px`; app.append(e); }
+  window.scrollTo({ top: Math.max(0, y), behavior: sinMov() ? 'auto' : 'smooth' });
+}
+function crFin(s, sinScroll) {
   s.fase = 'fin'; s.recien = true; viewCarrera();
-  document.getElementById('cr-res')?.scrollIntoView({ behavior: sinMov() ? 'auto' : 'smooth', block: 'nearest' });
+  if (!sinScroll) document.getElementById('cr-res')?.scrollIntoView({ behavior: sinMov() ? 'auto' : 'smooth', block: 'nearest' });
 }
 function viewCarrera() {
   const back = `<a class="back" href="#juegos">← ${T('Juegos', 'Games')}</a>`;
@@ -5419,8 +5431,8 @@ function viewCarrera() {
     s.conPremio = m.carrerasPremio < MON_CR_DIA; s.premio = 0;
     if (s.conPremio) { m.carrerasPremio++; s.premio = crPremio(pjById(s.fav), tot, lug); if (s.premio) monMov(m, s.premio, 'carrera'); lsSet(MON_KEY, m); }
     // con "reducir movimiento" no hay carrera animada: cada una aparece ya en la meta con su puesto
-    if (red) { crFin(s); return; }
-    viewCarrera();
+    if (red) { crFin(s, true); crVerPista(); return; }
+    viewCarrera(); crVerPista();
   };
   document.getElementById('cr-new')?.addEventListener('click', () => { crNueva(); viewCarrera(); window.scrollTo(0, 0); });
   document.getElementById('cr-azar')?.addEventListener('click', () => { const otras = s.ids.filter(id => id !== s.fav); s.fav = otras[Math.floor(Math.random() * otras.length)]; viewCarrera(); app.querySelector(`.cr-op[data-id="${CSS.escape(s.fav)}"]`)?.scrollIntoView({ block: 'nearest' }); });
