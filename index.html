@@ -1307,6 +1307,8 @@ a.col-c:hover{transform:translateY(-2px)}
   .rz-bar i.on{transform-origin:left;animation:rzGrow .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + var(--j) * 45ms)}
 }
 @keyframes rzIn{from{opacity:0;transform:translateY(14px)}}
+/* Entrada de cada apartado al abrirlo (la misma del resumen): la pone entra() y se quita al terminar */
+@media (prefers-reduced-motion:no-preference){.v-in{animation:rzIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--vi,0) * 40ms)}}
 @keyframes rzGrow{from{transform:scaleX(0)}}
 .cal-ys{margin-bottom:-.4rem}
 .cal-pide{font-size:.68rem;font-weight:700;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 .25rem;white-space:nowrap}
@@ -2313,7 +2315,36 @@ function route() {
   if (h.startsWith('ajustar-')) return viewForm(null, h.slice(8));
   return viewList();
 }
-function go(top = true) { route(); if (top) window.scrollTo(0, 0); }
+function go(top = true, anim = top) { if (entraSil) { clearTimeout(entraSil); entraSil = 0; app.style.opacity = ''; } route(); if (top) { window.scrollTo(0, 0); if (anim) entra(); } }
+// Entrada suave al abrir un apartado: los bloques principales que se ven en pantalla aparecen y suben 14px, uno tras otro.
+// No en el resumen (tiene la suya), ni en las cartas del inicio (.rc-in) ni en la franja de la ficha (.pf-band).
+const ENTRA_NO = '.rc-in, .pf-band';
+let entraSil = 0;
+function entra(sinEspera = false) {
+  clearTimeout(entraSil); entraSil = 0; app.style.opacity = '';
+  if (sinMov() || location.hash.slice(1) === 'resumen-' + RZ_Y) return;
+  // Silueta dibuja su ronda un momento después: se espera a que esté (hasta 300 ms) para que entre ya completa
+  if (!sinEspera && location.hash === '#silueta' && sil && !sil.cur && sil.cargando) {
+    app.style.opacity = '0';
+    entraSil = setTimeout(() => entra(true), 300);
+    return;
+  }
+  let c = app;
+  while (c.children.length === 1) c = c.firstElementChild;
+  if (c.children.length < 2) return;
+  let i = 0;
+  for (const el of [...c.children]) {
+    if (el.matches(ENTRA_NO) || el.querySelector(ENTRA_NO)) continue;
+    const b = el.getBoundingClientRect();
+    if (!b.height || b.top >= innerHeight || b.bottom <= 0) continue;
+    // un bloque con algo fijo en pantalla (las flechas del año en computadora) no se mueve: lo fijo saltaría durante la animación
+    if ([...el.querySelectorAll('*')].some(d => getComputedStyle(d).position === 'fixed')) continue;
+    el.style.setProperty('--vi', Math.min(i++, 5));
+    el.classList.add('v-in');
+    const fin = e => { if (e.target !== el) return; el.classList.remove('v-in'); el.style.removeProperty('--vi'); el.removeEventListener('animationend', fin); el.removeEventListener('animationcancel', fin); };
+    el.addEventListener('animationend', fin); el.addEventListener('animationcancel', fin);
+  }
+}
 // Al cambiar de año (flechas o tira de años) la página se queda en la misma altura
 let lastHash = location.hash.slice(1);
 // Del roster a una ficha (y de regreso) la foto y el nombre viajan con View Transitions; al volver, el roster queda donde estaba
@@ -2338,7 +2369,9 @@ addEventListener('hashchange', () => {
   const ida = esRoster(pd) && hd.startsWith('p-') ? hd.slice(2) : null;
   const vuelta = esRoster(hd) && pd.startsWith('p-') && desdeRoster === pd.slice(2) ? desdeRoster : null;
   desdeRoster = ida;
-  const pinta = () => { if (vuelta) { sinCasSig = true; go(false); window.scrollTo(0, Math.min(rosterY, document.documentElement.scrollHeight - innerHeight)); } else go(true); };
+  // pestañas y selectores dentro del mismo apartado (hazañas, comparar, ganancias): sin la entrada
+  const pest = x => (x.match(/^(hazanas|comparar|ganancias)/) || [])[1], mismo = !!pest(h) && pest(h) === pest(prev);
+  const pinta = () => { if (vuelta) { sinCasSig = true; go(false); window.scrollTo(0, Math.min(rosterY, document.documentElement.scrollHeight - innerHeight)); } else go(true, !ida && !mismo); };
   const id = ida || vuelta;
   if (!id || !document.startViewTransition || sinMov()) return pinta();
   vtLimpia(); vtMarca(id, ida ? 'card' : 'ficha');
@@ -5328,7 +5361,7 @@ function silCargar() {
     if (sil !== s) return;
     s.cargando = false; s.cur = cur;
     if (!cur) s.fin = true;
-    if (location.hash === '#silueta') viewSilueta();
+    if (location.hash === '#silueta') { viewSilueta(); if (entraSil) entra(); }
   });
 }
 function viewSilueta() {
