@@ -5923,6 +5923,7 @@ const umaSlug = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 function enlaceDirecto() {
   const h = location.hash.slice(1), p = h.startsWith('p-') && pjById(h.slice(2));
   if (p && /(^|\.)umadexfan\.com$/.test(location.hostname)) return `https://umadexfan.com/uma/${umaSlug(p.personaje)}/`;
+  if (h === 'resumen-2026' && /(^|\.)umadexfan\.com$/.test(location.hostname)) return 'https://umadexfan.com/resumen-2026/';
   return `https://umadexfan.com/#${h}`;
 }
 async function compartirEnlace(btn) {
