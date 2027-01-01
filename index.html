@@ -415,6 +415,8 @@ tr.win td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .yc .rn .dot-inline{width:.6rem;height:.6rem;margin-right:.35rem;vertical-align:-.02rem}
 .yc .w{font-family:var(--font-display);font-size:1.25rem;font-weight:700;line-height:1.15}
 .yc.none .w{color:var(--muted);font-weight:500}
+.kb-hint{display:none}
+@media (hover:hover) and (pointer:fine){.intro p:has(> .kb-hint){max-width:none}.kb-hint{display:inline;margin-left:.6rem;font-family:var(--font-body,inherit);font-size:.75rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);opacity:.8;white-space:nowrap}}
 .yc .w.fp{font-family:inherit;font-size:.85rem;font-weight:500;opacity:.85}
 .yc.pj{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
 /* Calendario */
@@ -2364,6 +2366,8 @@ const vtLimpia = () => document.querySelectorAll('[style*="view-transition-name"
 addEventListener('hashchange', () => {
   const h = location.hash.slice(1), y = scrollY, fam = x => (x.match(/^(anio-|calendario)/) || [])[1], same = !!fam(h) && fam(h) === fam(lastHash), prev = lastHash;
   lastHash = h;
+  if (!kbNav) app.style.minHeight = '';
+  kbNav = false;
   if (same) { go(false); window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight - innerHeight)); return; }
   const hd = decodeURIComponent(h), pd = decodeURIComponent(prev);
   if (esRoster(pd)) rosterY = y;
@@ -3580,6 +3584,7 @@ function wireRaceForm(raceId) {
 }
 function viewYear(y) {
   if (!POR[y]) y = lastYear();
+  KB_VISTA = { tipo: 'anio', y: String(y) };
   const row = POR[y];
   const keys = Object.keys(row);
   const parent = id => RACES.find(r => r.id === id || (r.carreras || []).some(s => s.id === id));
@@ -3598,7 +3603,7 @@ function viewYear(y) {
   app.innerHTML = g1Head('year', y) + `
   <div class="ystick"><div class="yearstrip" id="ys">${YEARS.map(x => `<a href="#anio-${x}" aria-current="${x === y}">${x}</a>`).join('')}</div>
   <div class="yhead">${arrow(-1)}<h1 class="num" style="font-size:3.4rem">${y}</h1>${arrow(1)}</div></div>
-  <section class="intro" style="margin-top:-1.1rem"><p>${enCurso ? (nr => T(`${nr} de ${keys.length} carreras corridas`, `${nr} of ${keys.length} races run`) + (nr && pjCount ? T(` · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, ` · ${pjCount} won by characters’ horses.`) : ''))(keys.filter(k => row[k]).length) : (nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}</p></section>${RESUMEN_LISTO && String(y) === String(RZ_Y) ? rzLink() : ''}
+  <section class="intro" style="margin-top:-1.1rem"><p>${enCurso ? (nr => T(`${nr} de ${keys.length} carreras corridas`, `${nr} of ${keys.length} races run`) + (nr && pjCount ? T(` · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, ` · ${pjCount} won by characters’ horses.`) : ''))(keys.filter(k => row[k]).length) : (nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}<span class="kb-hint">${T('Usa ← → para cambiar de año', 'Use ← → to change year')}</span></p></section>${RESUMEN_LISTO && String(y) === String(RZ_Y) ? rzLink() : ''}
   <div class="ts-leg">${crownLegend(y)}${Number(y) < 1996 ? `<p class="note">${T('Hasta 1995 la tercera carrera de la Triple Tiara era la Queen Elizabeth II Cup, entonces solo para potras de 3 años; la Shuka Sho se creó en 1996.', 'Until 1995 the third Triple Tiara race was the Queen Elizabeth II Cup, then only for 3-year-old fillies; the Shuka Sho was created in 1996.')}</p>` : ''}
     <div class="ts-leg-k"><span><i class="lbg"></i>${T('Ganador con personaje', 'Winner with a character')}</span></div></div>
   <div class="yeargrid">${keys.map(k => {
@@ -3860,6 +3865,37 @@ function viewNext(id) {
   app.querySelector('[data-back]')?.addEventListener('click', ev => { if (history.length > 1) { ev.preventDefault(); history.back(); } });
 }
 
+/* ---------- flechas ← → del teclado: año (Ganadores por año) y mes (Calendario) ----------
+   Un solo listener. Cambia el hash con location.replace (el botón «atrás» no recorre cada paso); sin vuelta en los extremos. */
+// kbNav: el cambio viene de la tecla; la página conserva su altura mínima mientras se navega con flechas (la posición no salta si el año o mes nuevo es más corto)
+let KB_VISTA = null, kbUlt = 0, kbNav = false;
+function kbDestino(d) {
+  const h = location.hash.slice(1), v = KB_VISTA;
+  if (!v) return null;
+  if (v.tipo === 'anio' && h.startsWith('anio')) { const i = YEARS.indexOf(v.y), t = i < 0 ? undefined : YEARS[i + d]; return t !== undefined ? 'anio-' + t : null; }
+  if (v.tipo === 'cal' && h.startsWith('calendario')) {
+    let y = v.year, m = v.m + d;
+    if (m < 1) { y--; m = 12; } else if (m > 12) { y++; m = 1; }
+    return CAL_YS.includes(y) ? `calendario-${y}-${m}` : null;
+  }
+  return null;
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.defaultPrevented) return;
+  if (e.target.closest?.('input,textarea,select,[contenteditable],[role="tab"],[role="tablist"],[role="slider"],[role="listbox"],[role="menu"]')) return;
+  if (document.querySelector('.top.menu-open, .skin.open, [aria-modal="true"], dialog[open], #rf-wrap[open], #cu-sheet')) return;
+  const dest = kbDestino(e.key === 'ArrowLeft' ? -1 : 1);
+  if (!dest) return;
+  e.preventDefault();
+  const ahora = performance.now();
+  if (ahora - kbUlt < 120) return;
+  kbUlt = ahora;
+  app.style.minHeight = Math.max(parseFloat(getComputedStyle(app).height) || 0, parseFloat(app.style.minHeight) || 0) + 'px';
+  kbNav = true;
+  location.replace('#' + dest);
+});
+
 /* ---------- vista: calendario de carreras graduadas ----------
    Datos en data/calendario.json: carreras graduadas de la JRA (planas y de obstáculos) y las G1 internacionales del sitio.
    Las G1 con perfil en el sitio llevan id y enlazan a su ficha. */
@@ -3882,6 +3918,7 @@ function viewCal(arg) {
   const hoy = hoyMX();
   if (!(m >= 1 && m <= 12)) m = Number(hoy.slice(0, 4)) === year ? Number(hoy.slice(5, 7)) : 1;
   const mm = String(m).padStart(2, '0');
+  KB_VISTA = { tipo: 'cal', year, m };
   const byDay = {};
   for (const c of tp.carreras) if (c.f.slice(0, 7) === `${year}-${mm}`) (byDay[+c.f.slice(8)] ||= []).push(c);
   const mesTx = i => new Date(year, i, 1).toLocaleDateString(LOC(), { month: 'short' }).replace('.', '');
@@ -3912,7 +3949,7 @@ function viewCal(arg) {
   ${CAL_YS.length > 1 ? `<div class="seg cal-ys" role="group" aria-label="${T('Temporada', 'Season')}">${CAL_YS.map(y => `<a href="#calendario-${y}-${y === year ? m : (Number(hoy.slice(0, 4)) === y ? Number(hoy.slice(5, 7)) : 1)}" aria-current="${y === year}">${y}</a>`).join('')}</div>` : ''}
   <nav class="cal-tabs" aria-label="${T('Meses', 'Months')}">${Array.from({ length: 12 }, (_, i) => `<a href="#calendario-${year}-${i + 1}" aria-current="${i + 1 === m}">${esc(mesTx(i))}</a>`).join('')}</nav>
   <section class="cal">
-    <h2 class="cal-tt">${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(new Date(year, m - 1, 1).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })))} <span class="muted">· ${T(`${n} carreras`, `${n} races`)}</span></h2>
+    <h2 class="cal-tt">${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(new Date(year, m - 1, 1).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' })))} <span class="muted">· ${T(`${n} carreras`, `${n} races`)}</span><span class="kb-hint">${T('Usa ← → para cambiar de mes', 'Use ← → to change month')}</span></h2>
     <div class="cal-grid">
       ${wd.map((w, i) => `<div class="cal-h${i === 5 ? ' sat' : i === 6 ? ' sun' : ''}" aria-hidden="true">${esc(w)}</div>`).join('')}
       ${cells}
