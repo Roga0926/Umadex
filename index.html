@@ -415,6 +415,7 @@ tr.win td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .yc .rn .dot-inline{width:.6rem;height:.6rem;margin-right:.35rem;vertical-align:-.02rem}
 .yc .w{font-family:var(--font-display);font-size:1.25rem;font-weight:700;line-height:1.15}
 .yc.none .w{color:var(--muted);font-weight:500}
+.yc .w.fp{font-family:inherit;font-size:.85rem;font-weight:500;opacity:.85}
 .yc.pj{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
 /* Calendario */
 .cal-tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
@@ -3200,7 +3201,7 @@ function g1Head(mode, y) {
     <h1>${T('Las G1 del año', 'The G1 races of the year')}</h1>
     <p>${T('De la Saudi Cup al Arima Kinen. Toca una carrera para ver su historia y todos sus ganadores desde 1980.', 'From the Saudi Cup to the Arima Kinen. Tap a race to see its history and every winner since 1980.')}</p>
   </section>
-  <div class="seg" role="group" aria-label="${T('Vista', 'View')}"><a href="#g1" aria-current="${mode === 'race'}">${T(`Temporada ${SEASON}`, `${SEASON} season`)}</a><a href="#anio-${POR[SEASON - 1] ? SEASON - 1 : lastYear()}" aria-current="${mode === 'year'}">${T('Años anteriores', 'Past years')}</a></div>${RESUMEN_LISTO && (mode === 'race' || String(y) === String(RZ_Y)) ? rzLink() : ''}`;
+  <div class="seg" role="group" aria-label="${T('Vista', 'View')}"><a href="#g1" aria-current="${mode === 'race'}">${T(`Temporada ${SEASON}`, `${SEASON} season`)}</a><a href="#anio-${POR[SEASON - 1] ? SEASON - 1 : lastYear()}" aria-current="${mode === 'year'}">${T('Ganadores por año', 'Winners by year')}</a></div>${RESUMEN_LISTO && (mode === 'race' || String(y) === String(RZ_Y)) ? rzLink() : ''}`;
 }
 function estadoPill(r) {
   const done = r.estado === 'corrida';
@@ -3587,23 +3588,17 @@ function viewYear(y) {
   const yi = YEARS.indexOf(Number(y)) >= 0 ? YEARS.indexOf(Number(y)) : YEARS.indexOf(String(y));
   const arrow = d => { const t = YEARS[yi + d], cls = d < 0 ? 'prev' : 'next', lbl = d < 0 ? T('Año anterior', 'Previous year') : T('Año siguiente', 'Next year'), ch = `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="${d < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     return t !== undefined ? `<a class="yarr ${cls}" href="#anio-${t}" aria-label="${lbl} (${t})" title="${lbl} (${t})">${ch}<small>${t}</small></a>` : `<span class="yarr ${cls} off" aria-hidden="true">${ch}</span>`; };
-  const sinCorrer = Number(y) === SEASON && SEASON > T0 && !keys.some(k => row[k]);
-  if (sinCorrer) {
-    const pri = RACES.filter(r => !r.fecha_pc).slice().sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
-    const dl = pri ? diaLocal(pri.fecha).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }) : '';
-    app.innerHTML = g1Head('year', y) + `
-  <div class="ystick"><div class="yearstrip" id="ys">${YEARS.map(x => `<a href="#anio-${x}" aria-current="${x === y}">${x}</a>`).join('')}</div>
-  <div class="yhead">${arrow(-1)}<h1 class="num" style="font-size:3.4rem">${y}</h1>${arrow(1)}</div></div>
-  <section class="panel y-vacio"><p>${pri ? T(`La temporada ${y} empieza el ${esc(dl)} con la ${esc(enW(pri.nombre))}.`, `The ${y} season starts on ${esc(dl)} with the ${esc(enW(pri.nombre))}.`) : T(`La temporada ${y} todavía no empieza.`, `The ${y} season hasn’t started yet.`)}</p>
-    <a class="btn" href="#calendario-${y}-${pri ? Number(pri.fecha.slice(5, 7)) : 1}">${T(`Ver el calendario ${y}`, `See the ${y} calendar`)} →</a></section>`;
-    tsToph();
-    const c0 = document.querySelector('#ys [aria-current="true"]'); if (c0) { const ys = c0.parentElement, a = ys.getBoundingClientRect(), b = c0.getBoundingClientRect(); ys.scrollLeft += (b.left - a.left) - (a.width - b.width) / 2; }
-    return;
-  }
+  // Años posteriores a los datos (2027 en adelante): cuadrícula completa aunque falten ganadores; cada G1 sin resultado muestra su fecha
+  const enCurso = Number(y) > T0, hoyY = hoyMX();
+  const fechaPend = k => { const pr = parent(k);
+    if (Number(y) !== SEASON || !pr) return T('Esperando resultado', 'Awaiting result');
+    if (pr.fecha_pc) return T('Por confirmar', 'To be confirmed');
+    if (pr.fecha < hoyY) return T('Esperando resultado', 'Awaiting result');
+    return diaLocal(pr.fecha).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }).replace('.', ''); };
   app.innerHTML = g1Head('year', y) + `
   <div class="ystick"><div class="yearstrip" id="ys">${YEARS.map(x => `<a href="#anio-${x}" aria-current="${x === y}">${x}</a>`).join('')}</div>
   <div class="yhead">${arrow(-1)}<h1 class="num" style="font-size:3.4rem">${y}</h1>${arrow(1)}</div></div>
-  <section class="intro" style="margin-top:-1.1rem"><p>${(nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}</p></section>
+  <section class="intro" style="margin-top:-1.1rem"><p>${enCurso ? (nr => T(`${nr} de ${keys.length} carreras corridas`, `${nr} of ${keys.length} races run`) + (nr && pjCount ? T(` · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, ` · ${pjCount} won by characters’ horses.`) : ''))(keys.filter(k => row[k]).length) : (nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}</p></section>
   <div class="ts-leg">${crownLegend(y)}${Number(y) < 1996 ? `<p class="note">${T('Hasta 1995 la tercera carrera de la Triple Tiara era la Queen Elizabeth II Cup, entonces solo para potras de 3 años; la Shuka Sho se creó en 1996.', 'Until 1995 the third Triple Tiara race was the Queen Elizabeth II Cup, then only for 3-year-old fillies; the Shuka Sho was created in 1996.')}</p>` : ''}
     <div class="ts-leg-k"><span><i class="lbg"></i>${T('Ganador con personaje', 'Winner with a character')}</span></div></div>
   <div class="yeargrid">${keys.map(k => {
@@ -3613,7 +3608,7 @@ function viewYear(y) {
     const ics = pjs.filter(p => imgUrl(p)).map(p => `<a href="#p-${esc(p.id)}" title="${esc(p.personaje)}"><img src="${esc(imgUrl(p))}" alt="${esc(p.personaje)}" loading="lazy"></a>`);
     const cr = crownOf(k, y);
     const href = pr ? `#g1-${pr.id}${pr.id !== k ? '--' + k : ''}` : '#g1';
-    return `<div class="yc ${!w ? 'none' : linked ? 'pj' : ''}${ics.length ? ' hasav' : ''}${cr ? ' ' + cr : ''}">${ics.length ? `<span class="yav">${ics.join('')}</span>` : ''}<a class="rn" href="${href}">${esc(D.nombres[k] || k)}${cr ? `<i class="dia ${cr}" aria-hidden="true"></i>` : ''}</a>${cr ? `<span class="ts-c ${cr}">${crownTx(cr)}</span>` : ''}<span class="w">${winnerHTML(k, y, w).replace(T('No se corrió', 'Not run'), '—')}${w ? gradoTag(k, y) : ''}</span>${G1C[k + '|' + y] ? `<a class="fl" href="#carrera-${G1C[k + '|' + y]}">${T('Participantes', 'Field')} →</a>` : ''}</div>`;
+    return `<div class="yc ${!w ? 'none' : linked ? 'pj' : ''}${ics.length ? ' hasav' : ''}${cr ? ' ' + cr : ''}">${ics.length ? `<span class="yav">${ics.join('')}</span>` : ''}<a class="rn" href="${href}">${esc(D.nombres[k] || k)}${cr ? `<i class="dia ${cr}" aria-hidden="true"></i>` : ''}</a>${cr ? `<span class="ts-c ${cr}">${crownTx(cr)}</span>` : ''}${!w && enCurso ? `<span class="w fp">${esc(fechaPend(k))}</span>` : `<span class="w">${winnerHTML(k, y, w).replace(T('No se corrió', 'Not run'), '—')}${w ? gradoTag(k, y) : ''}</span>`}${G1C[k + '|' + y] ? `<a class="fl" href="#carrera-${G1C[k + '|' + y]}">${T('Participantes', 'Field')} →</a>` : ''}</div>`;
   }).join('')}</div>`;
   tsToph();
   const cur = document.querySelector('#ys [aria-current="true"]');
