@@ -3201,7 +3201,7 @@ function g1Head(mode, y) {
     <h1>${T('Las G1 del año', 'The G1 races of the year')}</h1>
     <p>${T('De la Saudi Cup al Arima Kinen. Toca una carrera para ver su historia y todos sus ganadores desde 1980.', 'From the Saudi Cup to the Arima Kinen. Tap a race to see its history and every winner since 1980.')}</p>
   </section>
-  <div class="seg" role="group" aria-label="${T('Vista', 'View')}"><a href="#g1" aria-current="${mode === 'race'}">${T(`Temporada ${SEASON}`, `${SEASON} season`)}</a><a href="#anio-${POR[SEASON - 1] ? SEASON - 1 : lastYear()}" aria-current="${mode === 'year'}">${T('Ganadores por año', 'Winners by year')}</a></div>${RESUMEN_LISTO && (mode === 'race' || String(y) === String(RZ_Y)) ? rzLink() : ''}`;
+  <div class="seg" role="group" aria-label="${T('Vista', 'View')}"><a href="#g1" aria-current="${mode === 'race'}">${T(`Temporada ${SEASON}`, `${SEASON} season`)}</a><a href="#anio-${POR[SEASON - 1] ? SEASON - 1 : lastYear()}" aria-current="${mode === 'year'}">${T('Ganadores por año', 'Winners by year')}</a></div>${RESUMEN_LISTO && mode === 'race' ? rzLink() : ''}`;
 }
 function estadoPill(r) {
   const done = r.estado === 'corrida';
@@ -3598,7 +3598,7 @@ function viewYear(y) {
   app.innerHTML = g1Head('year', y) + `
   <div class="ystick"><div class="yearstrip" id="ys">${YEARS.map(x => `<a href="#anio-${x}" aria-current="${x === y}">${x}</a>`).join('')}</div>
   <div class="yhead">${arrow(-1)}<h1 class="num" style="font-size:3.4rem">${y}</h1>${arrow(1)}</div></div>
-  <section class="intro" style="margin-top:-1.1rem"><p>${enCurso ? (nr => T(`${nr} de ${keys.length} carreras corridas`, `${nr} of ${keys.length} races run`) + (nr && pjCount ? T(` · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, ` · ${pjCount} won by characters’ horses.`) : ''))(keys.filter(k => row[k]).length) : (nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}</p></section>
+  <section class="intro" style="margin-top:-1.1rem"><p>${enCurso ? (nr => T(`${nr} de ${keys.length} carreras corridas`, `${nr} of ${keys.length} races run`) + (nr && pjCount ? T(` · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, ` · ${pjCount} won by characters’ horses.`) : ''))(keys.filter(k => row[k]).length) : (nr => T(`${nr} ${nr === 1 ? 'carrera disputada' : 'carreras disputadas'} · ${pjCount} ${pjCount === 1 ? 'ganada' : 'ganadas'} por caballos de personajes.`, `${nr} ${nr === 1 ? 'race' : 'races'} run · ${pjCount} won by characters’ horses.`))(keys.filter(k => row[k]).length)}</p></section>${RESUMEN_LISTO && String(y) === String(RZ_Y) ? rzLink() : ''}
   <div class="ts-leg">${crownLegend(y)}${Number(y) < 1996 ? `<p class="note">${T('Hasta 1995 la tercera carrera de la Triple Tiara era la Queen Elizabeth II Cup, entonces solo para potras de 3 años; la Shuka Sho se creó en 1996.', 'Until 1995 the third Triple Tiara race was the Queen Elizabeth II Cup, then only for 3-year-old fillies; the Shuka Sho was created in 1996.')}</p>` : ''}
     <div class="ts-leg-k"><span><i class="lbg"></i>${T('Ganador con personaje', 'Winner with a character')}</span></div></div>
   <div class="yeargrid">${keys.map(k => {
